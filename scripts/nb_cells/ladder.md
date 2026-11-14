@@ -1,0 +1,5 @@
+### 4.3 Improvement Ladder (Validation only)
+
+The final settings above were found by a step-by-step ladder run with the same protocol code (this notebook's split, folds, masks, normalisation and evaluation cells were executed verbatim by the sweep scripts; only the wrapper and training loop were extended). Each step changes one kind of setting on top of the previous winner, and a change is kept only if the **average CV MAE gain over the five missing rates** rises. To reduce noise, every variant was trained over **three seed offsets (42, 1042, 2042) × 5 folds × 5 rates = 75 fits**; the primary metric is the Validation MAE **at the refit length $E^*$** (rounded median of the selected epochs), averaged over the seed offsets. Only Validation folds inside Train were used; the independent Test set was never evaluated during the ladder.
+
+**4.3 단계별 개선 과정 (Validation만 사용).** 위 최종 설정은 같은 protocol 코드로 돌린 단계별 실험에서 골랐다. 한 단계에 한 종류씩만 바꾸고, 5개 결측률의 평균 CV MAE 개선율이 오를 때만 채택했다. 변형마다 seed 3개 × 5 fold × 5 결측률 = 75번 학습했다. 독립 Test는 이 과정에서 한 번도 평가하지 않았다.

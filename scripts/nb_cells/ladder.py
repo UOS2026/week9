@@ -1,0 +1,25 @@
+# 4.3 LADDER — CV results of the sweep runs (results/ladder/*.csv, Validation only).
+LADDER_ROOT = Path("results/ladder")
+ladder_steps = pd.read_csv(LADDER_ROOT / "ladder_steps.csv")
+ladder_all = pd.read_csv(LADDER_ROOT / "ladder_all_variants.csv")
+print("Kept steps (average CV MAE gain at E*, mean over 3 seed offsets):")
+display(ladder_steps.round(2))
+print(f"All variants tried: {len(ladder_all)} configurations x 3 seed offsets x 5 folds")
+display(ladder_all.round(2))
+
+fig, axes = plt.subplots(1, 2, figsize=(15, 4.2))
+x = np.arange(len(ladder_steps))
+axes[0].plot(x, ladder_steps["Average gain %"], "o-", color="k")
+for i, v in enumerate(ladder_steps["Average gain %"]):
+    axes[0].annotate(f"{v:+.1f}", (i, v), textcoords="offset points", xytext=(0, 7), ha="center", fontsize=8)
+axes[0].axhline(0, color="gray", lw=0.8)
+axes[0].set_xticks(x, ladder_steps["Step"], rotation=30, ha="right", fontsize=8)
+axes[0].set(ylabel="Average CV MAE gain (%)", title="Ladder: average CV gain over the 5 missing rates")
+for rate in [10, 30, 50, 70, 90]:
+    axes[1].plot(x, ladder_steps[f"Gain {rate}%"], "o-", label=f"{rate}% missing")
+axes[1].axhline(0, color="gray", lw=0.8)
+axes[1].set_xticks(x, ladder_steps["Step"], rotation=30, ha="right", fontsize=8)
+axes[1].set(ylabel="CV MAE gain vs best baseline (%)", title="Ladder: per missing rate")
+axes[1].legend(fontsize=8)
+plt.tight_layout()
+plt.show()
