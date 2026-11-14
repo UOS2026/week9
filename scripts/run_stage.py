@@ -73,8 +73,7 @@ def main():
                 r = json.loads(line)
                 done.add((r["rate"], r["fold"], r["seed"]))
         for rate in rates:
-            cfg = lab.full_config({**spec.get("base", {}), **resolve(spec.get("base_per_rate", {}), rate),
-                                   **resolve(overrides, rate)})
+            cfg = lab.full_config({**resolve(spec.get("base", {}), rate), **resolve(overrides, rate)})
             for s in seeds:
                 for fold in range(lab.N_FOLDS):
                     if (rate, fold, s + fold) not in done:

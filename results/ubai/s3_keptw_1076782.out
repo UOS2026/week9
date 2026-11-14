@@ -1,0 +1,4 @@
+s3_keptw: 75 fits, 6 workers x 1 threads, device cuda
+[25/75] 446s last=l1_m1_control r0.3 f1 ep2107 mae0.1064
+[50/75] 722s last=l1_m1_control r0.7 f0 ep2434 mae0.1808
+[75/75] 930s last=l1_m1_control r0.9 f4 ep149 mae0.1956

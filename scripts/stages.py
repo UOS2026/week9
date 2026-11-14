@@ -45,3 +45,20 @@ STAGES["s3_keptw"] = dict(base=S3_BASE, variants=[
     ("huber0.1_kw0.15", {"loss": "huber:0.1", "kept_weight": 0.15}),
     ("huber0.1_kw0.3", {"loss": "huber:0.1", "kept_weight": 0.3}),
 ])
+# s3 result: kw0.05 25.01 > kw0.15 24.77 > control 23.77 (s2 run 23.36: run-to-run noise ~0.4) > huber kw0.15 23.46
+#   > kw0.3 23.22 > huber kw0.3 22.68 > kw0.6 21.22. Best lambda depends on the rate: 0.15-0.3 at 30-50%,
+#   0.05 at 70%, 0-0.05 at 90%; 10% is flat within noise. -> per-rate lambda 0.15 (10-50%) / 0.05 (70-90%).
+KW = {0.1: 0.15, 0.3: 0.15, 0.5: 0.15, 0.7: 0.05, 0.9: 0.05}
+
+# Stage 4 - learning rate, schedule and length (10-50% still improve at 4000 epochs).
+S4_BASE = {**S3_BASE, "kept_weight": KW}
+STAGES["s4_lr"] = dict(base=S4_BASE, variants=[
+    ("lr1e-3_control", {}),
+    ("lr2e-3", {"learning_rate": 2e-3}),
+    ("lr4e-3", {"learning_rate": 4e-3}),
+    ("cos_lr1e-3", {"scheduler": "cosine"}),
+    ("cos_lr3e-3", {"scheduler": "cosine", "learning_rate": 3e-3}),
+    ("cos_lr5e-3", {"scheduler": "cosine", "learning_rate": 5e-3}),
+    ("e8000_lr1e-3", {"epochs": 8000}),
+    ("e8000_cos_lr3e-3", {"epochs": 8000, "scheduler": "cosine", "learning_rate": 3e-3}),
+])
