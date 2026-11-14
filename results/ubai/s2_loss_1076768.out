@@ -1,0 +1,4 @@
+s2_loss: 75 fits, 6 workers x 1 threads, device cuda
+[25/75] 440s last=mix0.5_m0 r0.3 f4 ep3946 mae0.1108
+[50/75] 711s last=mix0.5_m0 r0.7 f4 ep3631 mae0.1827
+[75/75] 918s last=mix0.5_m0 r0.9 f3 ep3990 mae0.2229

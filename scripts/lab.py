@@ -66,6 +66,7 @@ DEFAULTS = dict(
     impute_hiddens=None, impute_activation="relu", impute_dropout=0.0, clamp_output=False,
     loss="mse", optimizer="adam", scheduler="none", min_lr_ratio=0.0, warmup=0,
     grad_clip=0.0, ema=0.0, n_masks=1,
+    kept_weight=None,  # None: supplied loss_mode behaviour; float l: weight 1 on dropped cells, l on kept
 )
 
 
@@ -117,6 +118,21 @@ def loss_fn(name):
     if name.startswith("mix:"):  # a*L1 + (1-a)*MSE
         a = float(name.split(":")[1])
         return lambda p, t: a * F.l1_loss(p, t) + (1 - a) * F.mse_loss(p, t)
+    raise ValueError(name)
+
+
+def elementwise_loss(name):
+    """Per-cell version of loss_fn (used with kept_weight)."""
+    if name == "mse":
+        return lambda p, t: (p - t) ** 2
+    if name == "l1":
+        return lambda p, t: (p - t).abs()
+    if name.startswith("huber:"):
+        delta = float(name.split(":")[1])
+        return lambda p, t: F.huber_loss(p, t, delta=delta, reduction="none") / delta
+    if name.startswith("mix:"):
+        a = float(name.split(":")[1])
+        return lambda p, t: a * (p - t).abs() + (1 - a) * (p - t) ** 2
     raise ValueError(name)
 
 
@@ -187,6 +203,7 @@ def train(data, seed, cfg, epochs, evaluator=None, record=True):
     model = GRAPEX(N_FEATURES, cfg).to(device)
     opt = make_optimizer(model, cfg)
     lossf = loss_fn(cfg["loss"])
+    cellf = elementwise_loss(cfg["loss"])
     ema_model = copy.deepcopy(model) if cfg["ema"] > 0 else None
     total = cfg["epochs"]
     best_state, best_mae, best_epoch = None, float("inf"), None
@@ -202,9 +219,13 @@ def train(data, seed, cfg, epochs, evaluator=None, record=True):
             keep = get_known_mask(cfg["edge_keep_probability"], len(graph["values"])).to(device)
             edge_index, edge_attr = P["observed_graph"](graph, keep)
             pred = model(graph["nodes"], edge_index, edge_attr, graph["pairs"])
-            if cfg["loss_mode"] == 1:
-                pred = torch.where(keep, graph["values"], pred)
-            loss = lossf(pred, graph["values"]) / cfg["n_masks"]
+            if cfg["kept_weight"] is not None:
+                w = torch.where(keep, cfg["kept_weight"], 1.0)
+                loss = (w * cellf(pred, graph["values"])).mean() / cfg["n_masks"]
+            else:
+                if cfg["loss_mode"] == 1:
+                    pred = torch.where(keep, graph["values"], pred)
+                loss = lossf(pred, graph["values"]) / cfg["n_masks"]
             loss.backward()
             loss_total += loss.item()
         if cfg["grad_clip"] > 0:

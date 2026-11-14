@@ -31,3 +31,17 @@ STAGES["s2_loss"] = dict(base=S2_BASE, variants=[
     ("l1_m1", {"loss": "l1", "loss_mode": 1}),
     ("huber0.1_m1", {"loss": "huber:0.1", "loss_mode": 1}),
 ])
+# s2 result (GPU): l1_m1 23.36 > huber0.1_m1 23.17 > huber0.1_m0 20.75 > mse_m1 20.61 > control 19.03
+# (GPU control = CPU s1 e4000 19.04). m1 fixes 90% (-12.4 -> -0.7, E* ~90) but m0 is better at 30-50%.
+
+# Stage 3 - weight of the kept (visible) cells in the loss: 0 = loss_mode 1, 1 = loss_mode 0.
+S3_BASE = {**S2_BASE, "loss": "l1", "loss_mode": 1}
+STAGES["s3_keptw"] = dict(base=S3_BASE, variants=[
+    ("l1_m1_control", {}),
+    ("l1_kw0.05", {"kept_weight": 0.05}),
+    ("l1_kw0.15", {"kept_weight": 0.15}),
+    ("l1_kw0.3", {"kept_weight": 0.3}),
+    ("l1_kw0.6", {"kept_weight": 0.6}),
+    ("huber0.1_kw0.15", {"loss": "huber:0.1", "kept_weight": 0.15}),
+    ("huber0.1_kw0.3", {"loss": "huber:0.1", "kept_weight": 0.3}),
+])

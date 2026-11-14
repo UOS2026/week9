@@ -1,0 +1,4 @@
+s2_loss: 75 fits, 6 workers x 1 threads, device cuda
+[25/75] 442s last=huber0.1_m0 r0.3 f4 ep3906 mae0.1085
+[50/75] 716s last=huber0.1_m0 r0.7 f0 ep3821 mae0.1877
+[75/75] 923s last=huber0.1_m0 r0.9 f3 ep3575 mae0.2148
