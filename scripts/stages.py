@@ -171,3 +171,16 @@ STAGES["s11_retune"] = dict(base=S11_BASE, variants=[
     ("keep0.5", {"edge_keep_probability": 0.5}),
     ("keep0.7", {"edge_keep_probability": 0.7}),
 ])
+# s10 re-runs: ema0.9999 33.23, ema_clip1 33.13 (both ~ control).
+# s11 result: keep0.5 33.94 > keep0.7 33.62 ~ kw_x2 33.58 ~ lr_control 33.55 > kw_x0.5 33.32; lr3e-3 at
+#   30-70% is unstable (one 50% seed diverged: 25.5 +- 5.8). The same per-rate-lr config scored 33.84
+#   in s10 and 33.55 here (50%: 31.15 vs 29.73), so all of these are within noise -> the ladder has
+#   plateaued. keep0.5 is the only candidate that is consistently ahead at 30-70% (+0.6 to +0.8).
+
+# Stage 12 - confirmation on five fresh seed offsets that no stage has used: the s11 base vs keep 0.5.
+# Split in two stages so the four jobs run at once; summarised together (8 seed offsets per variant
+# with the s11 run). This also gives an estimate of the final config that is not biased by the
+# selection over the ladder's variants.
+S12_VARIANTS = [("final_keep0.6", {}), ("final_keep0.5", {"edge_keep_probability": 0.5})]
+STAGES["s12a_confirm"] = dict(base=S11_BASE, seeds=[3042, 4042, 5042], variants=S12_VARIANTS)
+STAGES["s12b_confirm"] = dict(base=S11_BASE, seeds=[6042, 7042], variants=S12_VARIANTS)

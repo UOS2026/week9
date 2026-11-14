@@ -1,0 +1,4 @@
+s10_ema: 75 fits, 6 workers x 1 threads, device cuda
+[25/75] 2615s last=ema0.9995 r0.3 f0 ep7735 mae0.0836
+[50/75] 3400s last=ema0.9995 r0.7 f0 ep2025 mae0.1720
+[75/75] 3962s last=ema0.9995 r0.9 f4 ep134 mae0.1944

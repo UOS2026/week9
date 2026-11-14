@@ -1,0 +1,27 @@
+s10_ema: 75 fits, 6 workers x 1 threads, device cuda
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/home1/soyeon24/miniconda3/envs/w9g/lib/python3.12/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "/gpfs/home1/soyeon24/ailab_w9/scripts/run_stage.py", line 42, in _run
+    rec, out = lab.run_cv_task(rate, fold, seed, cfg)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/gpfs/home1/soyeon24/ailab_w9/scripts/lab.py", line 266, in run_cv_task
+    assert abs(g["MAE"] - out["best_mae"]) < 1e-7
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/gpfs/home1/soyeon24/ailab_w9/scripts/run_stage.py", line 98, in <module>
+    main()
+  File "/gpfs/home1/soyeon24/ailab_w9/scripts/run_stage.py", line 89, in main
+    for i, rec in enumerate(pool.imap_unordered(_run, tasks), 1):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home1/soyeon24/miniconda3/envs/w9g/lib/python3.12/multiprocessing/pool.py", line 873, in next
+    raise value
+AssertionError

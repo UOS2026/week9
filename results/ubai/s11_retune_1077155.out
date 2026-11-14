@@ -1,0 +1,3 @@
+s11_retune: 45 fits, 6 workers x 1 threads, device cuda
+[25/45] 1635s last=lr3e-3 r0.5 f3 ep2457 mae0.1035
+[45/45] 2188s last=lr3e-3 r0.7 f4 ep2317 mae0.1536
