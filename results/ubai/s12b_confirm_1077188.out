@@ -1,0 +1,3 @@
+s12b_confirm: 50 fits, 6 workers x 1 threads, device cuda
+[25/50] 2024s last=final_keep0.6 r0.5 f4 ep8000 mae0.1259
+[50/50] 2632s last=final_keep0.6 r0.9 f4 ep83 mae0.1960

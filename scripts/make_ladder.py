@@ -17,8 +17,7 @@ sys.path.insert(0, str(HERE))
 import summarize  # noqa: E402
 
 STAGE_ORDER = ["s1_epochs", "s2_loss", "s3_keptw", "s4_lr", "s5_keep", "s5b_len", "s6_size", "s7_grape",
-               "s8_combo", "s9_reg", "s10_ema", "s11_retune",
-               "s12a_confirm", "s12b_confirm"]
+               "s8_combo", "s9_reg", "s10_ema", "s11_retune"]
 
 # (step label, stage, variant) - the run that measures exactly the kept configuration.
 STEPS = [
