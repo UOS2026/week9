@@ -263,14 +263,17 @@ def run_cv_task(rate, fold, seed, cfg):
     pred = ev.predict(out["model"])
     g = ev.metrics(pred)
     mean_m, med_m = ev.baselines()
-    assert abs(g["MAE"] - out["best_mae"]) < 1e-7
-    err = (pred - ev.target).abs().cpu().numpy()
+    # re-evaluating the selected checkpoint must reproduce its Validation MAE (CUDA scatter is not
+    # bit-deterministic, so allow float32 noise; observed differences are ~1e-7)
+    recheck = abs(g["MAE"] - out["best_mae"])
+    assert recheck < 1e-5, recheck
+    err =(pred - ev.target).abs().cpu().numpy()
     per_feat = [float(err[ev.cols == j].mean()) if np.any(ev.cols == j) else float("nan") for j in range(N_FEATURES)]
     return dict(rate=rate, fold=fold, seed=seed, best_epoch=out["best_epoch"],
                 GRAPE_MAE=g["MAE"], GRAPE_RMSE=g["RMSE"],
                 Mean_MAE=mean_m["MAE"], Mean_RMSE=mean_m["RMSE"],
                 Median_MAE=med_m["MAE"], Median_RMSE=med_m["RMSE"],
-                per_feature_MAE=per_feat, n_val_cells=int(len(ev.target))), out
+                per_feature_MAE=per_feat, n_val_cells=int(len(ev.target)), recheck_diff=recheck), out
 
 
 def selfcheck(epochs=12, rate=0.5, fold=1):

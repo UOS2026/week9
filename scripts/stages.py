@@ -154,3 +154,20 @@ STAGES["s10_ema"] = dict(base=S10_BASE, variants=[
     ("ema_lr2e-3", {"learning_rate": 2e-3}),
     ("ema_e32000", {"epochs": 32000, "_rates": [0.1, 0.3]}),
 ])
+# s10 result: ema_lr2e-3 33.84 (50% +1.9, 30% +0.4, 70% +0.3, 10% -0.6) > ema_control 33.45 (s9 run 33.10)
+#   > ema_adamw0.01 33.37 > ema0.9995 33.20 > ema_masks2 32.75. 32000 epochs at 10/30% no longer help with
+#   EMA (74.95 / 52.31 vs 75.20 / 52.46). ema0.9999 and ema_clip1 stopped on a too-strict re-evaluation
+#   check (CUDA float noise); re-run after relaxing it to 1e-5.
+LR = {0.1: 1e-3, 0.3: 2e-3, 0.5: 2e-3, 0.7: 2e-3, 0.9: 1e-3}
+
+# Stage 11 - per-rate learning rate (2e-3 at 30-70%), then re-tune the loss weight of the kept cells
+# and the edge keep probability, which were chosen for the smaller model without EMA.
+S11_BASE = {**S10_BASE, "learning_rate": LR}
+STAGES["s11_retune"] = dict(base=S11_BASE, variants=[
+    ("lr_control", {}),
+    ("lr3e-3", {"learning_rate": 3e-3, "_rates": [0.3, 0.5, 0.7]}),
+    ("kw_x2", {"kept_weight": {0.1: 0.3, 0.3: 0.3, 0.5: 0.3, 0.7: 0.1, 0.9: 0.1}}),
+    ("kw_x0.5", {"kept_weight": {0.1: 0.075, 0.3: 0.075, 0.5: 0.075, 0.7: 0.025, 0.9: 0.025}}),
+    ("keep0.5", {"edge_keep_probability": 0.5}),
+    ("keep0.7", {"edge_keep_probability": 0.7}),
+])
