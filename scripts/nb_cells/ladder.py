@@ -16,6 +16,7 @@ axes[0].plot(x, ladder_steps["Average gain %"], "o-", color="k")
 for i, v in enumerate(ladder_steps["Average gain %"]):
     axes[0].annotate(f"{v:+.1f}", (i, v), textcoords="offset points", xytext=(0, 7), ha="center", fontsize=8)
 axes[0].axhline(0, color="gray", lw=0.8)
+axes[0].margins(y=0.15)
 axes[0].set_xticks(x, ladder_steps["Step"], rotation=30, ha="right", fontsize=8)
 axes[0].set(ylabel="Average CV MAE gain (%)", title="Ladder: average CV gain over the 5 missing rates")
 for rate in [10, 30, 50, 70, 90]:
