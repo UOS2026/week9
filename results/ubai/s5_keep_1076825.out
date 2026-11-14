@@ -1,0 +1,4 @@
+s5_keep: 75 fits, 6 workers x 1 threads, device cuda
+[25/75] 949s last=keep0.9 r0.3 f1 ep7759 mae0.1000
+[50/75] 1523s last=keep0.9 r0.7 f3 ep1079 mae0.1619
+[75/75] 1946s last=keep0.9 r0.9 f4 ep68 mae0.1972

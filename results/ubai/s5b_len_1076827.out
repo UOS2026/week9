@@ -1,0 +1,3 @@
+s5b_len: 30 fits, 6 workers x 1 threads, device cuda
+[25/30] 878s last=e8000_lr2e-3 r0.3 f4 ep7145 mae0.0965
+[30/30] 879s last=e8000_lr2e-3 r0.3 f4 ep7496 mae0.0900

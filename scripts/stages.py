@@ -81,3 +81,31 @@ STAGES["s5b_len"] = dict(base=S5_BASE, variants=[
     ("e8000_lr2e-3", {"learning_rate": 2e-3, "_rates": [0.1, 0.3]}),
     ("e16000_lr2e-3", {"epochs": 16000, "learning_rate": 2e-3, "_rates": [0.1, 0.3]}),
 ])
+# s5 result: keep 0.6 28.13 > 0.5 27.82 > 0.7 control 27.74 (s4 run 27.91) > 0.8 26.90 > 0.9 24.25;
+#   0.5-0.7 within noise per rate -> keep 0.6 for all rates.
+# s5b result (10% / 30%): e16000 68.33 / 45.59, e16000 lr2e-3 68.37 / 45.90, e8000 lr2e-3 65.34 / 45.63,
+#   control e8000 63.70-64.24 / 44.12-44.97. 10% still improves at 16000 (E* 14-15.7k).
+EPOCHS = {0.1: 16000, 0.3: 16000, 0.5: 8000, 0.7: 8000, 0.9: 8000}
+
+# Stage 6 - model size (+ 32000 epochs for 10%). Stage 7 runs in parallel on the same base and
+# changes GRAPE layer options; the combination of both winners is re-checked as stage 8's control.
+S6_BASE = {**S5_BASE, "edge_keep_probability": 0.6, "epochs": EPOCHS}
+STAGES["s6_size"] = dict(base=S6_BASE, variants=[
+    ("size_control", {}),
+    ("h128", {"hidden_dim": 128, "edge_dim": 128}),
+    ("h32", {"hidden_dim": 32, "edge_dim": 32}),
+    ("layers2", {"layers": 2}),
+    ("layers4", {"layers": 4}),
+    ("decoder2", {"impute_hiddens": [64, 64]}),
+    ("e32000", {"epochs": 32000, "_rates": [0.1]}),
+])
+# Stage 7 - options of the upstream GRAPE layers (get_gnn / EGraphSage / MLPNet arguments).
+STAGES["s7_grape"] = dict(base=S6_BASE, variants=[
+    ("edge_mode0", {"edge_mode": 0}),       # attention-weighted messages
+    ("edge_mode2", {"edge_mode": 2}),       # message from [h_i, h_j, e_ij]
+    ("edge_mode3", {"edge_mode": 3}),       # 2-layer message MLP
+    ("no_norm", {"norm_embs": "0_0_0"}),    # no L2-normalised node embeddings
+    ("aggr_add", {"aggr": "add"}),
+    ("prelu", {"activation": "prelu", "impute_activation": "prelu"}),
+    ("concat_states", {"concat_states": True}),
+])
