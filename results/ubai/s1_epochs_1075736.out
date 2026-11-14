@@ -1,0 +1,4 @@
+s1_epochs: 75 fits, 31 workers x 2 threads
+[25/75] 965s last=e2000 r0.1 f2 ep2000 mae0.0942
+[50/75] 1141s last=e2000 r0.7 f4 ep1874 mae0.1761
+[75/75] 1191s last=e2000 r0.7 f3 ep1982 mae0.1726
