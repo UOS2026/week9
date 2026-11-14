@@ -1,0 +1,4 @@
+s7_grape: 75 fits, 6 workers x 1 threads, device cuda
+[25/75] 1838s last=edge_mode0 r0.3 f0 ep14237 mae0.1055
+[50/75] 2428s last=edge_mode0 r0.7 f1 ep1396 mae0.1611
+[75/75] 2878s last=edge_mode0 r0.9 f4 ep183 mae0.1993

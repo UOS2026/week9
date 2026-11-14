@@ -1,0 +1,4 @@
+s6_size: 75 fits, 6 workers x 1 threads, device cuda
+[25/75] 1244s last=layers2 r0.3 f4 ep15896 mae0.0919
+[50/75] 1662s last=layers2 r0.7 f4 ep2401 mae0.1606
+[75/75] 1994s last=layers2 r0.9 f4 ep60 mae0.1996

@@ -1,0 +1,2 @@
+s6_size: 15 fits, 6 workers x 1 threads, device cuda
+[15/15] 1826s last=e32000 r0.1 f4 ep31178 mae0.0571

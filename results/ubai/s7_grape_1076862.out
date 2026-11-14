@@ -1,0 +1,4 @@
+s7_grape: 75 fits, 6 workers x 1 threads, device cuda
+[25/75] 1736s last=concat_states r0.3 f4 ep13884 mae0.0898
+[50/75] 2290s last=concat_states r0.7 f4 ep2689 mae0.1614
+[75/75] 2707s last=concat_states r0.9 f4 ep83 mae0.1988

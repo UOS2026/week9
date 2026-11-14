@@ -109,3 +109,30 @@ STAGES["s7_grape"] = dict(base=S6_BASE, variants=[
     ("prelu", {"activation": "prelu", "impute_activation": "prelu"}),
     ("concat_states", {"concat_states": True}),
 ])
+# s6 result (control 29.37; s5 keep0.6 28.13 had 8000 epochs at 10/30%): h128 30.59 (10% +3.5, 30% +1.3,
+#   50% +1.1) > layers4 29.75 > decoder2 29.51 > control > layers2 27.79 > h32 25.47.
+#   e32000 at 10%: 69.66 vs control 67.75 (+1.9 at 10%, E* 29-31k: still improving).
+# s7 result (same base, control = s6 size_control 29.37): prelu 30.21 (10% +2.3, 50% +1.3) ~ edge_mode3 30.18
+#   (30% +1.1, 50% +1.9, 70% +1.3, 90% +0.4) > concat_states 29.32 ~ control > edge_mode2 28.77
+#   > edge_mode0 27.77 > no_norm 27.09 > aggr_add 25.17.
+
+# Stage 8 - combine the stage-6 winner (h128) with the two stage-7 winners, and one more size step.
+S8_BASE = {**S6_BASE, "hidden_dim": 128, "edge_dim": 128}
+PRELU = {"activation": "prelu", "impute_activation": "prelu"}
+STAGES["s8_combo"] = dict(base=S8_BASE, variants=[
+    ("h128_control", {}),
+    ("h128_prelu", PRELU),
+    ("h128_em3", {"edge_mode": 3}),
+    ("h128_prelu_em3", {**PRELU, "edge_mode": 3}),
+    ("h256", {"hidden_dim": 256, "edge_dim": 256}),
+])
+# Stage 9 - regularisation / optimisation tricks, run in parallel with stage 8 on its expected winner
+# (h128 + prelu + edge_mode3); its control is s8 h128_prelu_em3 (same config, same seeds).
+S9_BASE = {**S8_BASE, **PRELU, "edge_mode": 3}
+STAGES["s9_reg"] = dict(base=S9_BASE, variants=[
+    ("dropout0.1", {"dropout": 0.1}),
+    ("adamw_wd0.01", {"optimizer": "adamw", "weight_decay": 0.01}),
+    ("ema0.999", {"ema": 0.999}),
+    ("masks2", {"n_masks": 2}),
+    ("clip1", {"grad_clip": 1.0}),
+])

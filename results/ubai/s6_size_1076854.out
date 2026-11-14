@@ -1,0 +1,4 @@
+s6_size: 75 fits, 6 workers x 1 threads, device cuda
+[25/75] 1731s last=decoder2 r0.3 f1 ep13235 mae0.0895
+[50/75] 2290s last=decoder2 r0.7 f2 ep1151 mae0.1656
+[75/75] 2723s last=decoder2 r0.9 f4 ep159 mae0.1986

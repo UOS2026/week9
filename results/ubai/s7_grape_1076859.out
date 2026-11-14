@@ -1,0 +1,4 @@
+s7_grape: 75 fits, 6 workers x 1 threads, device cuda
+[25/75] 1604s last=no_norm r0.3 f1 ep13967 mae0.1006
+[50/75] 2111s last=no_norm r0.7 f4 ep4181 mae0.1622
+[75/75] 2491s last=no_norm r0.9 f4 ep78 mae0.1962
