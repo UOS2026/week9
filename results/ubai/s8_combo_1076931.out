@@ -1,0 +1,4 @@
+s8_combo: 75 fits, 6 workers x 1 threads, device cuda
+[25/75] 2506s last=h128_prelu_em3 r0.3 f4 ep10631 mae0.0821
+[50/75] 3237s last=h128_prelu_em3 r0.7 f0 ep1654 mae0.1741
+[75/75] 3754s last=h128_prelu_em3 r0.9 f3 ep1417 mae0.1949

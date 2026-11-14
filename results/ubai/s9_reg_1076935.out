@@ -1,0 +1,4 @@
+s9_reg: 75 fits, 6 workers x 1 threads, device cuda
+[25/75] 2622s last=ema0.999 r0.3 f4 ep10356 mae0.0892
+[50/75] 3430s last=ema0.999 r0.7 f4 ep2052 mae0.1566
+[75/75] 4002s last=ema0.999 r0.9 f4 ep133 mae0.1945

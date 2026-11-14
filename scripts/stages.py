@@ -136,3 +136,21 @@ STAGES["s9_reg"] = dict(base=S9_BASE, variants=[
     ("masks2", {"n_masks": 2}),
     ("clip1", {"grad_clip": 1.0}),
 ])
+# s8 result: h128_prelu_em3 32.25 > h128_em3 31.62 > h128_prelu 31.19 > h128_control 30.47 (s6 run 30.59)
+#   ~ h256 30.34 (90% -1.8). The expected winner held, so stage 9 ran on the right base.
+# s9 result (control = s8 h128_prelu_em3 32.25): ema0.999 33.10 (10% +1.4, 50% +2.0, 70% +0.9; the
+#   E* endpoint is almost as good as the checkpoint: 33.10 vs 34.13) > adamw_wd0.01 32.49 ~ masks2 32.46
+#   ~ clip1 32.41 (all within noise) > dropout0.1 32.17.
+
+# Stage 10 - EMA strength, the small stage-9 gains on top of EMA, and a longer run for 10/30%.
+S10_BASE = {**S9_BASE, "ema": 0.999}
+STAGES["s10_ema"] = dict(base=S10_BASE, variants=[
+    ("ema_control", {}),
+    ("ema0.9995", {"ema": 0.9995}),
+    ("ema0.9999", {"ema": 0.9999}),
+    ("ema_adamw0.01", {"optimizer": "adamw", "weight_decay": 0.01}),
+    ("ema_clip1", {"grad_clip": 1.0}),
+    ("ema_masks2", {"n_masks": 2}),
+    ("ema_lr2e-3", {"learning_rate": 2e-3}),
+    ("ema_e32000", {"epochs": 32000, "_rates": [0.1, 0.3]}),
+])
