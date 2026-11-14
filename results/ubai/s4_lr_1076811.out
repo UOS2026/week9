@@ -1,0 +1,4 @@
+s4_lr: 75 fits, 6 workers x 1 threads, device cuda
+[25/75] 442s last=cos_lr3e-3 r0.3 f0 ep3041 mae0.1080
+[50/75] 715s last=cos_lr3e-3 r0.7 f0 ep323 mae0.1802
+[75/75] 922s last=cos_lr3e-3 r0.9 f3 ep2140 mae0.1944

@@ -66,13 +66,15 @@ def main():
     for name, overrides in spec["variants"]:
         if only and name not in only:
             continue
+        overrides = dict(overrides)
+        variant_rates = overrides.pop("_rates", rates)  # a variant may cover only some rates
         done = set()
         f = out_dir / f"{name}.jsonl"
         if f.exists():
             for line in f.read_text().splitlines():
                 r = json.loads(line)
                 done.add((r["rate"], r["fold"], r["seed"]))
-        for rate in rates:
+        for rate in variant_rates:
             cfg = lab.full_config({**resolve(spec.get("base", {}), rate), **resolve(overrides, rate)})
             for s in seeds:
                 for fold in range(lab.N_FOLDS):

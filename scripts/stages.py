@@ -62,3 +62,22 @@ STAGES["s4_lr"] = dict(base=S4_BASE, variants=[
     ("e8000_lr1e-3", {"epochs": 8000}),
     ("e8000_cos_lr3e-3", {"epochs": 8000, "scheduler": "cosine", "learning_rate": 3e-3}),
 ])
+# s4 result: e8000 lr1e-3 27.91 > lr2e-3 27.14 ~ e8000 cos3e-3 27.12 > control 26.03 > lr4e-3 25.88
+#   > cosine at 4000 epochs 24.0-25.0 (decays while still under-fitted). 10-30% still improve at 8000
+#   (E* 7000-7800); 50% saturates ~3500, 70% ~1300, 90% ~100. Constant lr: max epochs only truncates.
+
+# Stage 5 - training-edge keep probability (fraction of observed edges visible per step).
+S5_BASE = {**S4_BASE, "epochs": 8000}
+STAGES["s5_keep"] = dict(base=S5_BASE, variants=[
+    ("keep0.7_control", {}),
+    ("keep0.5", {"edge_keep_probability": 0.5}),
+    ("keep0.6", {"edge_keep_probability": 0.6}),
+    ("keep0.8", {"edge_keep_probability": 0.8}),
+    ("keep0.9", {"edge_keep_probability": 0.9}),
+])
+# Stage 5b - longer / faster optimisation where 8000 epochs are not enough (10% and 30% only).
+STAGES["s5b_len"] = dict(base=S5_BASE, variants=[
+    ("e16000", {"epochs": 16000, "_rates": [0.1, 0.3]}),
+    ("e8000_lr2e-3", {"learning_rate": 2e-3, "_rates": [0.1, 0.3]}),
+    ("e16000_lr2e-3", {"epochs": 16000, "learning_rate": 2e-3, "_rates": [0.1, 0.3]}),
+])
