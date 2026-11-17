@@ -1,7 +1,26 @@
 ### 4.3 Improvement Ladder (Validation only)
 
-The final settings above were found by a step-by-step ladder run with the same protocol code (this notebook's split, folds, masks, normalisation and evaluation cells were executed verbatim by the sweep scripts; only the wrapper and training loop were extended). Each step changes one kind of setting on top of the previous winner, and a change is kept only if the **average CV MAE gain over the five missing rates** rises. To reduce noise, every variant was trained over **three seed offsets (42, 1042, 2042) × 5 folds × 5 rates = 75 fits**; the primary metric is the Validation MAE **at the refit length $E^*$** (rounded median of the selected epochs), averaged over the seed offsets. Only Validation folds inside Train were used; the independent Test set was never evaluated during the ladder.
+The sweep scripts reuse the notebook's fixed split, folds, missing masks,
+normalization and evaluation functions; only configurable model arguments and
+training strategies are extended. Stages compare changes on top of the previous
+configuration. Joint changes, such as L1 with dropped-cell supervision and PReLU
+with edge mode 3, are identified in the Results Report rather than treated as
+isolated single-variable effects.
 
-The ladder stopped when the last re-tuning stage left every variant within run-to-run noise (the same configuration scored 33.84 and 33.55 in two runs). The two remaining candidates, edge keep 0.6 (the ladder's configuration) and 0.5 (best in that stage by +0.4), were then re-run on **five fresh seed offsets (3042–7042)** that no stage had used. They tied (33.52 vs 33.43), so keep 0.6 was kept; the fresh-seed figure is an estimate of the final configuration that is not inflated by the selection over 70+ ladder variants.
+A full five-rate variant uses three training seed offsets (42, 1042, 2042),
+five folds and five rates: 75 fits. The 73 variant records include partial-rate
+sweeps: 67 full-rate records plus six partial-rate records, totaling 5,205 CV fits.
+The primary ladder score averages five-rate CV gains at each seed's rounded-median
+refit duration E*. The independent Test is not used by the ladder.
 
-**4.3 단계별 개선 과정 (Validation만 사용).** 위 최종 설정은 같은 protocol 코드로 돌린 단계별 실험에서 골랐다. 한 단계에 한 종류씩만 바꾸고, 5개 결측률의 평균 CV MAE 개선율이 오를 때만 채택했다. 변형마다 seed 3개 × 5 fold × 5 결측률 = 75번 학습했다. 독립 Test는 이 과정에서 한 번도 평가하지 않았다. 마지막 단계의 차이가 모두 잡음 수준이 되었을 때 멈췄다. 남은 후보 둘(keep 0.6, 0.5)은 한 번도 쓰지 않은 seed 5개로 다시 비교했다. 결과가 비슷해서(33.52 vs 33.43) 원래 설정(keep 0.6)을 유지했다.
+Two final candidates, edge keep 0.6 and 0.5, were checked using five fresh training
+seed offsets (3042 through 7042), totaling another 250 fits. Their mean gains at E*
+were 33.5153% and 33.4343%. The small ordering difference reversed from the ladder
+seeds, so the existing keep 0.6 setting was retained. These runs keep the same row
+folds and missing masks: they assess training randomness, not independent data
+generalization or complete removal of model-selection bias.
+
+**4.3 단계별 개선 과정.** 아래 표·그림은 저장된 Train 내부 CV 기록이다. 변형
+기록 수와 실제 fit 수를 구분하며, 특정 결측률만 시험한 변형도 있다. 작은 차이는
+새 학습 seed에서 다시 확인했다. 실험별 채택·탈락 근거와 정확한 횟수는 Results
+Report §3.4–§4.3에, 다른 세 브랜치의 실험은 §3.1–§3.3에 정리했다.
